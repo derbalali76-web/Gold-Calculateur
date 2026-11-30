@@ -34,6 +34,8 @@ data class MainUiState(
     val result: ResultUi? = null,
     val liveSummary: GroupSummary? = null,
     val scale: ScalePrecision = ScalePrecision.G_0_01,
+    /** Silver's share (0..100) of the alloy added when the target is below the current karat. */
+    val silverPercent: String = "50",
     val errorRow: Int? = null,
     val restored: Boolean = false,
 )
@@ -113,11 +115,19 @@ class MainViewModel(
         recomputeIfVisible()
     }
 
+    fun onSilverPercentChange(text: String) {
+        _state.update { it.copy(silverPercent = InputParser.sanitize(text)) }
+        recomputeIfVisible()
+    }
+
+    private fun silverOf(s: MainUiState): java.math.BigDecimal =
+        InputParser.parse(s.silverPercent) ?: java.math.BigDecimal(50)
+
     private fun recomputeIfVisible() {
         _state.update { s ->
             if (s.result == null) s
             else {
-                val r = CalculationRunner.run(s.work, s.scale, s.selectedCutIndex)
+                val r = CalculationRunner.run(s.work, s.scale, s.selectedCutIndex, silverOf(s))
                 s.copy(result = r, errorRow = (r as? ResultUi.Failure)?.badRow)
             }
         }
@@ -128,12 +138,12 @@ class MainViewModel(
     /** Calculation is local and instant; it never waits for an ad. */
     fun calculate() {
         val s = _state.value
-        val result = CalculationRunner.run(s.work, s.scale, s.selectedCutIndex)
+        val result = CalculationRunner.run(s.work, s.scale, s.selectedCutIndex, silverOf(s))
         _state.update { it.copy(result = result, errorRow = (result as? ResultUi.Failure)?.badRow) }
         if (result.isSuccess) viewModelScope.launch { countAndRecord(s, result) }
     }
 
-    private fun signatureOf(s: MainUiState) = "${WorkStateCodec.encode(s.work)}#${s.scale.decimals}#${s.selectedCutIndex}"
+    private fun signatureOf(s: MainUiState) = "${WorkStateCodec.encode(s.work)}#${s.scale.decimals}#${s.selectedCutIndex}#${s.silverPercent}"
 
     /** True when pressing "Calculate" now would be a NEW calculation (identical re-presses are free). */
     fun nextCalculationIsNew(): Boolean = signatureOf(_state.value) != lastCountedSignature
@@ -155,6 +165,7 @@ class MainViewModel(
                 val plan = result.analysis.plan ?: return
                 plan.practicalCut to plan.practicalFinalKarat
             }
+            is ResultUi.Diluted -> result.result.practicalTotalAdd to result.result.practicalFinalKarat
             is ResultUi.Failure -> return
         }
         db.history().insertAndTrim(
@@ -180,7 +191,7 @@ class MainViewModel(
             val work = db.history().get(id)?.let { WorkStateCodec.decode(it.inputs) } ?: return@launch
             nextId = (work.rows.maxOfOrNull { it.id } ?: 0L) + 1
             _state.update { s ->
-                val r = CalculationRunner.run(work, s.scale, null)
+                val r = CalculationRunner.run(work, s.scale, null, silverOf(s))
                 s.copy(
                     work = work, selectedCutIndex = null, liveSummary = CalculationRunner.liveSummary(work),
                     result = r, errorRow = (r as? ResultUi.Failure)?.badRow,

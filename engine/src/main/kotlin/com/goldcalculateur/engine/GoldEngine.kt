@@ -92,6 +92,42 @@ object GoldEngine {
         )
     }
 
+    // ------------------------------------------------------------------ lower the karat (silver + copper)
+
+    /**
+     * Wa = (P - Kt*W) / Kt of karat-0 metal, split into silver (silverShare) and copper (rest).
+     * Each metal is rounded to the balance precision and the real final karat recomputed.
+     */
+    fun dilute(
+        ingots: List<Ingot>,
+        target: BigDecimal,
+        silverShare: BigDecimal,
+        precision: ScalePrecision = ScalePrecision.G_0_01,
+    ): Outcome<DiluteResult> {
+        val s = when (val r = summarize(ingots)) {
+            is Outcome.Failure -> return r
+            is Outcome.Success -> r.value
+        }
+        if (!validTarget(target)) return fail(CalcError.INVALID_TARGET)
+        val share = silverShare.max(BigDecimal.ZERO).min(BigDecimal.ONE)
+        val gap = gap(s, target)
+        if (gap.signum() == 0) return fail(CalcError.TARGET_EQUALS_CURRENT)
+        if (gap.signum() > 0) return fail(CalcError.ADDED_KARAT_WRONG_DIRECTION)
+
+        val total = gap.negate().divide(target, MC)
+        val silver = round(total.multiply(share), precision)
+        val copper = round(total.subtract(total.multiply(share)), precision)
+        val finalWeight = s.totalWeight.add(silver).add(copper)
+        val finalKarat = s.goldProduct.divide(finalWeight, MC)
+        return ok(
+            DiluteResult(
+                summary = s, target = target, silverShare = share, precision = precision,
+                theoreticalTotalAdd = total, practicalSilver = silver, practicalCopper = copper,
+                practicalFinalWeight = finalWeight, practicalFinalKarat = finalKarat,
+            )
+        )
+    }
+
     // ------------------------------------------------------------------ cut & refine
 
     /**

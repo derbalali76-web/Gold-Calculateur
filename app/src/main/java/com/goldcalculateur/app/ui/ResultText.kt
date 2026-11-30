@@ -42,6 +42,13 @@ fun buildResultText(context: Context, nf: NumberFormatter, state: MainUiState): 
             lines += "${context.getString(R.string.r_final_weight)}: ${nf.fixed(plan.practicalFinalWeight, d)} $g"
             lines += "${context.getString(R.string.r_final_karat)}: ${nf.fixed(plan.practicalFinalKarat, 2)}"
         }
+        is ResultUi.Diluted -> {
+            val r = result.result
+            lines += "${context.getString(R.string.r_silver)}: ${nf.fixed(r.practicalSilver, d)} $g"
+            lines += "${context.getString(R.string.r_copper)}: ${nf.fixed(r.practicalCopper, d)} $g"
+            lines += "${context.getString(R.string.r_final_weight)}: ${nf.fixed(r.practicalFinalWeight, d)} $g"
+            lines += "${context.getString(R.string.r_final_karat)}: ${nf.fixed(r.practicalFinalKarat, 2)}"
+        }
         is ResultUi.Failure -> return null
     }
     lines += context.getString(R.string.share_footer)
