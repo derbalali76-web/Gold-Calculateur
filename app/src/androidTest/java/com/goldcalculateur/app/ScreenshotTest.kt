@@ -33,11 +33,11 @@ class ScreenshotTest {
 
     private val rows = listOf(IngotRow(0, "100", "700"), IngotRow(1, "60", "720"), IngotRow(2, "40", "750"))
 
-    private fun shot(name: String, mode: CalcMode) {
+    private fun shot(name: String, mode: CalcMode, rows: List<IngotRow> = this.rows, target: String = "748") {
         val base = InstrumentationRegistry.getInstrumentation().targetContext
         val cfg = Configuration(base.resources.configuration).apply { setLocale(Locale("ar")) }
         val arCtx = base.createConfigurationContext(cfg)
-        val work = WorkState(rows, "748", mode, "1000")
+        val work = WorkState(rows, target, mode, "1000")
         val scale = ScalePrecision.G_0_01
         val state = MainUiState(
             work = work, scale = scale, selectedCutIndex = null,
@@ -58,6 +58,10 @@ class ScreenshotTest {
 
     @Test fun addMode() = shot("shot_add", CalcMode.ADD_INGOT)
     @Test fun cutMode() = shot("shot_cut", CalcMode.CUT_REFINE)
+    @Test fun lowerKarat() = shot(
+        "shot_lower", CalcMode.ADD_INGOT,
+        listOf(IngotRow(0, "100", "730"), IngotRow(1, "100", "738")), "705",
+    )
 }
 // screenshot trigger
 // retry
@@ -67,3 +71,4 @@ class ScreenshotTest {
 // again
 // larger UI
 // r2
+// lower karat shot
