@@ -127,9 +127,10 @@
     <string name="quota_text">You have used today\'s free calculations. Watch a short ad to get %1$d more, or remove ads for good.</string>
     <string name="quota_watch">Watch an ad</string>
     <string name="quota_remove_ads">Remove ads</string>
-    <string name="r_silver">Silver to add</string>
-    <string name="r_copper">Copper to add</string>
-    <string name="silver_share">Silver share of the alloy (%)</string>
+    <string name="r_silver">Silver</string>
+    <string name="r_copper">Copper</string>
+    <string name="silver_share">Silver share of the addition</string>
     <string name="r_total_add">Total to add</string>
-    <string name="note_dilute">Pure silver and copper are added to lower the karat. Adjust the silver share to your usual alloy.</string>
+    <string name="note_dilute">Weigh the silver and copper and add them to the gold. Change the silver share to match your usual mix.</string>
+    <string name="r_after_add">Weight after adding</string>
 </resources>

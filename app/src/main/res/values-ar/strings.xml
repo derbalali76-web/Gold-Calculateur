@@ -119,9 +119,10 @@
     <string name="quota_text">استخدمت الحسابات المجانية لليوم. شاهد إعلانًا قصيرًا لتحصل على %1$d حسابات إضافية، أو أزل الإعلانات نهائيًا.</string>
     <string name="quota_watch">شاهد إعلانًا</string>
     <string name="quota_remove_ads">إزالة الإعلانات</string>
-    <string name="r_silver">الفضة المطلوب إضافتها</string>
-    <string name="r_copper">النحاس المطلوب إضافته</string>
-    <string name="silver_share">نسبة الفضة في السبيكة المضافة (%)</string>
+    <string name="r_silver">الفضة</string>
+    <string name="r_copper">النحاس</string>
+    <string name="silver_share">نسبة الفضة من الإضافة</string>
     <string name="r_total_add">إجمالي الإضافة</string>
-    <string name="note_dilute">تُضاف فضة ونحاس خالصان لتخفيض العيار. عدّل نسبة الفضة حسب خلطتك المعتادة.</string>
+    <string name="note_dilute">زن الفضة والنحاس وأضفهما إلى الذهب. غيّر نسبة الفضة حسب خلطتك المعتادة.</string>
+    <string name="r_after_add">الوزن بعد الإضافة</string>
 </resources>
