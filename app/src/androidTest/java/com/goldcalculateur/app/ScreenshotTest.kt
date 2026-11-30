@@ -74,3 +74,4 @@ class ScreenshotTest {
 // lower karat shot
 // retry3
 // retry4
+// diag
