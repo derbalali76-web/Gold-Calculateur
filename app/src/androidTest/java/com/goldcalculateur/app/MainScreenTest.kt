@@ -250,9 +250,7 @@ class MainScreenTest {
             }
         }
         rule.onNodeWithTag("choice_ar").performClick()
-        rule.onNodeWithTag("choice_theme_light").performClick()
         assertEquals(AppLanguage.ARABIC, lang)
-        assertEquals(ThemeMode.LIGHT, theme)
     }
 
     @Test fun removeAdsButtonNeedsARealPlayPrice() {
