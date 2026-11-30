@@ -89,8 +89,9 @@ class CalculationRunnerTest {
         val same = CalculationRunner.run(work(CalcMode.ADD_INGOT, "800", "800", "10" to "500"), ScalePrecision.G_0_001, null)
         assertEquals(UiError.Engine(CalcError.NO_SOLUTION_SAME_KARAT), (same as ResultUi.Failure).error)
         assertFalse(same.isSuccess)
-        val cutDown = CalculationRunner.run(work(CalcMode.CUT_REFINE, "400", "1000", "10" to "500"), ScalePrecision.G_0_001, null)
-        assertEquals(UiError.Engine(CalcError.TARGET_BELOW_CURRENT), (cutDown as ResultUi.Failure).error)
+        // A target below the current karat is no longer an error: it gives silver + copper.
+        val down = CalculationRunner.run(work(CalcMode.CUT_REFINE, "400", "1000", "10" to "500"), ScalePrecision.G_0_001, null)
+        assertTrue(down is ResultUi.Diluted)
     }
 
     @Test fun liveSummaryUsesTheWeightedAverage() {

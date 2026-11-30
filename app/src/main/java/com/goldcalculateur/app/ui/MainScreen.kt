@@ -77,6 +77,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.goldcalculateur.app.R
 import com.goldcalculateur.app.core.CalcMode
+import com.goldcalculateur.app.core.CalculationRunner
 import com.goldcalculateur.app.core.IngotRow
 import com.goldcalculateur.app.core.InputParser
 import com.goldcalculateur.app.core.NumberFormatter
@@ -92,6 +93,7 @@ class MainActions(
     val onTargetChange: (String) -> Unit = {},
     val onModeChange: (CalcMode) -> Unit = {},
     val onAddedKaratChange: (String) -> Unit = {},
+    val onSilverPercentChange: (String) -> Unit = {},
     val onSelectCutIngot: (Int) -> Unit = {},
     val onCalculate: () -> Unit = {},
     val onClearAll: () -> Unit = {},
@@ -156,9 +158,12 @@ fun MainScreen(
                         }
                         SummaryRow(state, nf)
                         TargetCard(state.work.target, actions.onTargetChange)
-                        ModeSwitch(state.work.mode, actions.onModeChange)
-                        if (state.work.mode == CalcMode.ADD_INGOT) {
-                            AddedKaratCard(state.work.addedKarat, actions.onAddedKaratChange)
+                        // Target below the current karat: the answer is silver + copper, so the method cards go away.
+                        if (!CalculationRunner.isLoweringTarget(state.work, state.liveSummary)) {
+                            ModeSwitch(state.work.mode, actions.onModeChange)
+                            if (state.work.mode == CalcMode.ADD_INGOT) {
+                                AddedKaratCard(state.work.addedKarat, actions.onAddedKaratChange)
+                            }
                         }
                         ResultCard(state, nf, actions)
                     }

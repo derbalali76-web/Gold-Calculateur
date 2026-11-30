@@ -62,6 +62,7 @@ import com.goldcalculateur.app.ui.theme.extra
 import com.goldcalculateur.engine.AddResult
 import com.goldcalculateur.engine.CalcError
 import com.goldcalculateur.engine.CutPlan
+import com.goldcalculateur.engine.DiluteResult
 import com.goldcalculateur.engine.CutStatus
 import java.math.BigDecimal
 
@@ -99,6 +100,7 @@ fun ResultCard(state: MainUiState, nf: NumberFormatter, actions: MainActions, mo
         when (result) {
             is ResultUi.Failure -> MessageBox(errorMessage(result.error), isError = true, tag = "result_error")
             is ResultUi.Added -> AddedBody(result.result, nf)
+            is ResultUi.Diluted -> DilutedBody(result.result, state.silverPercent, nf, actions)
             is ResultUi.Cut -> CutBody(result, nf, actions)
         }
     }
@@ -131,6 +133,63 @@ private fun AddedBody(r: AddResult, nf: NumberFormatter) {
         ),
     )
     Note(stringResource(R.string.note_add))
+}
+
+// ------------------------------------------------------------------------------ lower the karat
+
+private val SilverShares = listOf("25", "40", "50", "60", "75")
+
+@Composable
+private fun DilutedBody(r: DiluteResult, silverPercent: String, nf: NumberFormatter, actions: MainActions) {
+    val g = stringResource(R.string.unit_g)
+    BigGreenResult(
+        label = stringResource(R.string.r_silver),
+        value = "${nf.fixed(r.practicalSilver, DEC)} $g",
+        tag = "silver_weight",
+    )
+    Spacer(Modifier.height(10.px()))
+    BigGreenResult(
+        label = stringResource(R.string.r_copper),
+        value = "${nf.fixed(r.practicalCopper, DEC)} $g",
+        tag = "copper_weight",
+    )
+    // Silver share of the alloy: quick chips, so the jeweller matches his usual mix.
+    Spacer(Modifier.height(12.px()))
+    Text(stringResource(R.string.silver_share), color = Look.Cream, fontSize = 28.spx())
+    Spacer(Modifier.height(8.px()))
+    val current = com.goldcalculateur.app.core.InputParser.parse(silverPercent)
+    Row(horizontalArrangement = Arrangement.spacedBy(10.px())) {
+        SilverShares.forEach { v ->
+            val selected = current != null && current.compareTo(BigDecimal(v)) == 0
+            val shape = RoundedCornerShape(12.px())
+            Box(
+                Modifier
+                    .weight(1f).height(76.px()).clip(shape)
+                    .background(if (selected) Look.GoldGradient else Brush.verticalGradient(listOf(Color(0xFF012139), Color(0xFF011D35))))
+                    .border(1.px(), if (selected) Color(0xFFFFE680) else Look.FieldBorder, shape)
+                    .clickable { actions.onSilverPercentChange(v) }
+                    .testTag("silver_$v"),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(v, color = if (selected) Look.OnGold else Look.Cream, fontSize = 36.spx(), fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+    if (r.isDeviationNoticeable) {
+        MessageBox(stringResource(R.string.warn_deviation, nf.fixed(r.deviation.abs(), DEC)), isError = false, tag = "deviation_warning")
+    }
+    Details(
+        finalKarat = nf.fixed(r.practicalFinalKarat, DEC), deviationNoticeable = r.isDeviationNoticeable,
+        rows = listOf(
+            stringResource(R.string.r_silver) to "${nf.fixed(r.practicalSilver, DEC)} $g",
+            stringResource(R.string.r_copper) to "${nf.fixed(r.practicalCopper, DEC)} $g",
+            stringResource(R.string.r_total_add) to "${nf.fixed(r.practicalTotalAdd, DEC)} $g",
+            stringResource(R.string.r_final_weight) to "${nf.fixed(r.practicalFinalWeight, DEC)} $g",
+            stringResource(R.string.d_theoretical_weight) to "${nf.fixed(r.theoreticalTotalAdd, DEC)} $g",
+            stringResource(R.string.d_group_gold) to "${nf.fixed(r.summary.pureGold, DEC)} $g",
+        ),
+    )
+    Note(stringResource(R.string.note_dilute))
 }
 
 // ------------------------------------------------------------------------------ cut & refine

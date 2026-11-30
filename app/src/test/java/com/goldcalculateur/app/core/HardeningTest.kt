@@ -60,12 +60,32 @@ class TwoDecimalCalculationTest {
         assertEquals("50.39", r.result.practicalWeight.setScale(2, java.math.RoundingMode.HALF_UP).toPlainString())
     }
 
-    @Test fun lowerKaratByAddingBaseMetal() {
-        val r = CalculationRunner.run(work(CalcMode.ADD_INGOT, "600", "0", *rows), ScalePrecision.G_0_01, null)
-        r as ResultUi.Added
-        assertTrue(r.isSuccess)
-        // 143200 = 600 * (200 + w) -> w = 38.666...
-        assertEquals("38.67", r.result.practicalWeight.setScale(2, java.math.RoundingMode.HALF_UP).toPlainString())
+    @Test fun lowerTargetGivesSilverAndCopperInAnyMode() {
+        for (mode in CalcMode.entries) {
+            val r = CalculationRunner.run(work(mode, "600", "0", *rows), ScalePrecision.G_0_01, null)
+            r as ResultUi.Diluted
+            assertTrue(r.isSuccess)
+            // 143200 = 600 * (200 + w) -> w = 38.666...; 50/50 -> 19.33 g silver + 19.33 g copper
+            assertEquals("19.33", r.result.practicalSilver.toPlainString())
+            assertEquals("19.33", r.result.practicalCopper.toPlainString())
+        }
+    }
+
+    @Test fun silverShareSplitsTheAlloy() {
+        val all = CalculationRunner.run(work(CalcMode.ADD_INGOT, "600", "0", *rows), ScalePrecision.G_0_01, null, java.math.BigDecimal(100))
+        all as ResultUi.Diluted
+        assertEquals("38.67", all.result.practicalSilver.toPlainString())
+        assertEquals("0.00", all.result.practicalCopper.toPlainString())
+    }
+
+    @Test fun userExample734To705() {
+        val w = work(CalcMode.CUT_REFINE, "705", "1000", "100" to "734")
+        val r = CalculationRunner.run(w, ScalePrecision.G_0_01, null) as ResultUi.Diluted
+        // 100*(734-705)/705 = 4.1135 g of base metal -> 2.06 + 2.06 (rounded per metal)
+        assertEquals("2.06", r.result.practicalSilver.toPlainString())
+        assertEquals("2.06", r.result.practicalCopper.toPlainString())
+        assertTrue(CalculationRunner.isLoweringTarget(w, CalculationRunner.liveSummary(w)))
+        assertFalse(CalculationRunner.isLoweringTarget(work(CalcMode.CUT_REFINE, "750", "1000", "100" to "734"), CalculationRunner.liveSummary(w)))
     }
 
     @Test fun cutDefaultsAndFinalKaratIsNearTarget() {

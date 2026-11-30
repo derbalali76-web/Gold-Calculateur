@@ -119,3 +119,24 @@ data class CutAnalysis(
     val plan: CutPlan?,
     val selectedStatus: CutStatus,
 )
+
+/**
+ * Target karat BELOW the current average: gold is lowered by adding pure silver and copper (karat 0).
+ * [silverShare] is silver's fraction of the added alloy (0..1); the rest is copper.
+ */
+data class DiluteResult(
+    val summary: GroupSummary,
+    val target: BigDecimal,
+    val silverShare: BigDecimal,
+    val precision: ScalePrecision,
+    val theoreticalTotalAdd: BigDecimal,
+    val practicalSilver: BigDecimal,
+    val practicalCopper: BigDecimal,
+    val practicalFinalWeight: BigDecimal,
+    val practicalFinalKarat: BigDecimal,
+) {
+    val practicalTotalAdd: BigDecimal get() = practicalSilver.add(practicalCopper)
+    val deviation: BigDecimal get() = practicalFinalKarat.subtract(target)
+    val isDeviationNoticeable: Boolean
+        get() = deviation.abs() >= GoldEngine.NOTICEABLE_DEVIATION
+}

@@ -3,6 +3,7 @@ package com.goldcalculateur.app.core
 import com.goldcalculateur.engine.AddResult
 import com.goldcalculateur.engine.CalcError
 import com.goldcalculateur.engine.CutAnalysis
+import com.goldcalculateur.engine.DiluteResult
 import com.goldcalculateur.engine.GoldEngine
 import com.goldcalculateur.engine.GroupSummary
 import com.goldcalculateur.engine.Ingot
@@ -21,6 +22,9 @@ sealed interface UiError {
 sealed interface ResultUi {
     data class Added(val result: AddResult) : ResultUi
 
+    /** Target below the current karat: add silver + copper. */
+    data class Diluted(val result: DiluteResult) : ResultUi
+
     /** [rowNumbers] maps engine ingot index -> 1-based row number shown in the table. */
     data class Cut(val analysis: CutAnalysis, val rowNumbers: List<Int>) : ResultUi
 
@@ -28,7 +32,7 @@ sealed interface ResultUi {
     data class Failure(val error: UiError, val badRow: Int? = null) : ResultUi
 
     val isSuccess: Boolean
-        get() = this is Added || (this is Cut && analysis.plan != null)
+        get() = this is Added || this is Diluted || (this is Cut && analysis.plan != null)
 }
 
 /**
@@ -80,10 +84,30 @@ object CalculationRunner {
         return (GoldEngine.summarize(valid) as? Outcome.Success)?.value
     }
 
-    fun run(work: WorkState, scale: ScalePrecision, selectedCutIndex: Int?): ResultUi {
+    /** True when the typed target is below the group's current average karat (silver + copper case). */
+    fun isLoweringTarget(work: WorkState, summary: GroupSummary?): Boolean {
+        val target = InputParser.parse(work.target) ?: return false
+        val s = summary ?: return false
+        return target.signum() > 0 && target.multiply(s.totalWeight) < s.goldProduct
+    }
+
+    /** [silverPercent]: silver's share (0..100) of the alloy added when the target is below the current karat. */
+    fun run(
+        work: WorkState, scale: ScalePrecision, selectedCutIndex: Int?,
+        silverPercent: BigDecimal = BigDecimal(50),
+    ): ResultUi {
         val (ingots, numbers, problem) = parseIngots(work)
         if (problem != null) return problem
         val target = InputParser.parse(work.target) ?: return ResultUi.Failure(UiError.TargetMissing)
+
+        val summary = (GoldEngine.summarize(ingots) as? Outcome.Success)?.value
+        if (isLoweringTarget(work, summary)) {
+            val share = silverPercent.max(BigDecimal.ZERO).min(BigDecimal(100)).movePointLeft(2)
+            return when (val o = GoldEngine.dilute(ingots, target, share, scale)) {
+                is Outcome.Success -> ResultUi.Diluted(o.value)
+                is Outcome.Failure -> ResultUi.Failure(UiError.Engine(o.error))
+            }
+        }
 
         return when (work.mode) {
             CalcMode.ADD_INGOT -> {
