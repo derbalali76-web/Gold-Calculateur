@@ -140,18 +140,37 @@ private fun AddedBody(r: AddResult, nf: NumberFormatter) {
 private val SilverShares = listOf("25", "40", "50", "60", "75")
 
 @Composable
+private fun MetalCard(label: String, value: String, unit: String, accent: Color, tag: String, modifier: Modifier) {
+    val shape = RoundedCornerShape(20.px())
+    Column(
+        modifier
+            .clip(shape)
+            .background(Color(0xFF06182A))
+            .border(3.px(), accent, shape)
+            .padding(vertical = 16.px(), horizontal = 10.px()),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(label, color = accent, fontSize = 38.spx(), fontWeight = FontWeight.Bold)
+        Text(
+            value, modifier = Modifier.testTag(tag), color = Color.White, fontSize = 76.spx(), fontWeight = FontWeight.ExtraBold,
+            maxLines = 1, style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Ltr),
+        )
+        Text(unit, color = Look.Cream, fontSize = 30.spx())
+    }
+}
+
+@Composable
 private fun DilutedBody(r: DiluteResult, silverPercent: String, nf: NumberFormatter, actions: MainActions) {
     val g = stringResource(R.string.unit_g)
-    BigGreenResult(
-        label = stringResource(R.string.r_silver),
-        value = "${nf.fixed(r.practicalSilver, DEC)} $g",
-        tag = "silver_weight",
-    )
+    // Two metals, two colours, side by side: the jeweller weighs each and adds it.
+    Row(horizontalArrangement = Arrangement.spacedBy(12.px())) {
+        MetalCard(stringResource(R.string.r_silver), nf.fixed(r.practicalSilver, DEC), g, Color(0xFFD5DCE4), "silver_weight", Modifier.weight(1f))
+        MetalCard(stringResource(R.string.r_copper), nf.fixed(r.practicalCopper, DEC), g, Color(0xFFE8935A), "copper_weight", Modifier.weight(1f))
+    }
     Spacer(Modifier.height(10.px()))
-    BigGreenResult(
-        label = stringResource(R.string.r_copper),
-        value = "${nf.fixed(r.practicalCopper, DEC)} $g",
-        tag = "copper_weight",
+    Text(
+        "${stringResource(R.string.r_total_add)}: ${nf.fixed(r.practicalTotalAdd, DEC)} $g   •   ${stringResource(R.string.r_after_add)}: ${nf.fixed(r.practicalFinalWeight, DEC)} $g",
+        color = Look.Cream, fontSize = 28.spx(), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().testTag("dilute_summary"),
     )
     // Silver share of the alloy: quick chips, so the jeweller matches his usual mix.
     Spacer(Modifier.height(12.px()))
@@ -171,15 +190,17 @@ private fun DilutedBody(r: DiluteResult, silverPercent: String, nf: NumberFormat
                     .testTag("silver_$v"),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(v, color = if (selected) Look.OnGold else Look.Cream, fontSize = 36.spx(), fontWeight = FontWeight.Bold)
+                Text("$v%", color = if (selected) Look.OnGold else Look.Cream, fontSize = 36.spx(), fontWeight = FontWeight.Bold)
             }
         }
     }
-    if (r.isDeviationNoticeable) {
+    // A rounding gap of a few hundredths is noise to a jeweller: only warn when it really matters.
+    val big = r.deviation.abs() >= BigDecimal("0.5")
+    if (big) {
         MessageBox(stringResource(R.string.warn_deviation, nf.fixed(r.deviation.abs(), DEC)), isError = false, tag = "deviation_warning")
     }
     Details(
-        finalKarat = nf.fixed(r.practicalFinalKarat, DEC), deviationNoticeable = r.isDeviationNoticeable,
+        finalKarat = nf.fixed(r.practicalFinalKarat, DEC), deviationNoticeable = big,
         rows = listOf(
             stringResource(R.string.r_silver) to "${nf.fixed(r.practicalSilver, DEC)} $g",
             stringResource(R.string.r_copper) to "${nf.fixed(r.practicalCopper, DEC)} $g",
