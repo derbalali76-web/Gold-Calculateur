@@ -44,9 +44,12 @@ jobs:
           script: |
             mkdir -p shots; date > shots/log.txt
             timeout 600 ./gradlew :app:installDebug :app:installDebugAndroidTest --stacktrace > shots/gradle.txt 2>&1 || true; tail -30 shots/gradle.txt; date >> shots/log.txt
-            timeout 240 adb shell am instrument -w -e class com.goldcalculateur.app.ScreenshotTest com.goldcalculateur.app.test/androidx.test.runner.AndroidJUnitRunner > instr.txt 2>&1 || true
-            cat instr.txt
-            adb logcat -d -t 300 AndroidRuntime:E TestRunner:I *:S || true
+            (adb shell am instrument -w -e class com.goldcalculateur.app.ScreenshotTest com.goldcalculateur.app.test/androidx.test.runner.AndroidJUnitRunner > instr.txt 2>&1) &
+            PID=$!
+            for i in $(seq 1 30); do sleep 10; kill -0 $PID 2>/dev/null || break; done
+            kill -9 $PID 2>/dev/null || true
+            cat instr.txt || true
+            adb logcat -d -t 600 > shots/logcat.txt 2>&1 || true
             adb pull /sdcard/Android/data/com.goldcalculateur.app/files/. shots/ || true
             cp instr.txt shots/ || true; date >> shots/log.txt
       - name: Publish to previews branch

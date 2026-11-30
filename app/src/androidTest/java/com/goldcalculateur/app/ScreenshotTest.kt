@@ -75,3 +75,4 @@ class ScreenshotTest {
 // retry3
 // retry4
 // diag
+// diag2
