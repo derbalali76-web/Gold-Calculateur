@@ -103,12 +103,6 @@ fun SettingsScreen(
                 Choice("fr", stringResource(R.string.lang_fr), language == AppLanguage.FRENCH) { actions.onLanguage(AppLanguage.FRENCH) }
                 Choice("en", stringResource(R.string.lang_en), language == AppLanguage.ENGLISH) { actions.onLanguage(AppLanguage.ENGLISH) }
             }
-            // ---- appearance
-            Section(stringResource(R.string.appearance)) {
-                Choice("theme_dark", stringResource(R.string.theme_dark), theme == ThemeMode.DARK) { actions.onTheme(ThemeMode.DARK) }
-                Choice("theme_light", stringResource(R.string.theme_light), theme == ThemeMode.LIGHT) { actions.onTheme(ThemeMode.LIGHT) }
-                Choice("theme_system", stringResource(R.string.theme_system), theme == ThemeMode.SYSTEM) { actions.onTheme(ThemeMode.SYSTEM) }
-            }
             // ---- remove ads
             Section(stringResource(R.string.remove_ads_title)) {
                 Text(stringResource(R.string.remove_ads_desc), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 15.sp)

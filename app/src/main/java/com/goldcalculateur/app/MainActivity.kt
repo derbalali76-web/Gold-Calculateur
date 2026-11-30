@@ -7,16 +7,13 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.goldcalculateur.app.data.ThemeMode
 import com.goldcalculateur.app.ui.AppRoot
 import com.goldcalculateur.app.ui.MainViewModel
 import com.goldcalculateur.app.ui.theme.GoldTheme
@@ -46,14 +43,9 @@ class MainActivity : AppCompatActivity() {
         }
 
         setContent {
-            val theme: ThemeMode? by container.settings.theme.collectAsStateWithLifecycle(initialValue = null)
-            val mode = theme
-            if (mode != null) {
-                val dark = when (mode) {
-                    ThemeMode.DARK -> true
-                    ThemeMode.LIGHT -> false
-                    ThemeMode.SYSTEM -> isSystemInDarkTheme()
-                }
+            // The app is always dark: the look is designed for it and the choice was removed from Settings.
+            run {
+                val dark = true
                 LaunchedEffect(dark) {
                     val style = if (dark) SystemBarStyle.dark(Color.TRANSPARENT)
                     else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
