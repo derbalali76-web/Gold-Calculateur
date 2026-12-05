@@ -53,14 +53,14 @@ fun QuotaDialog(extra: Int, onWatch: () -> Unit, onRemoveAds: () -> Unit, onDism
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .padding(top = 8.dp)
+                    .padding(top = 46.dp)
                     .clip(shape)
                     .background(Brush.verticalGradient(listOf(Color(0xFF0C2B52), Color(0xFF061B38), Color(0xFF04132A))))
                     .border(3.dp, Look.GoldBorder, shape)
                     .padding(horizontal = 18.dp, vertical = 20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(30.dp))
                 // Title pill
                 Box(
                     Modifier
@@ -91,7 +91,7 @@ fun QuotaDialog(extra: Int, onWatch: () -> Unit, onRemoveAds: () -> Unit, onDism
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(styled, color = Color.White, fontSize = 18.sp, lineHeight = 28.sp, modifier = Modifier.weight(1f), textAlign = TextAlign.Start)
                     Spacer(Modifier.width(10.dp))
-                    Image(painterResource(R.drawable.art_sum_bars), contentDescription = null, modifier = Modifier.size(width = 92.dp, height = 74.dp))
+                    Image(painterResource(R.drawable.art_quota_bars), contentDescription = null, modifier = Modifier.size(width = 96.dp, height = 67.dp))
                 }
                 Spacer(Modifier.height(20.dp))
                 // Primary: watch an ad
@@ -138,10 +138,15 @@ fun QuotaDialog(extra: Int, onWatch: () -> Unit, onRemoveAds: () -> Unit, onDism
                     modifier = Modifier.clickable(onClick = onDismiss).testTag("quota_cancel").padding(horizontal = 24.dp, vertical = 8.dp),
                 )
             }
+            // Golden megaphone + laurels crowning the panel
+            Image(
+                painterResource(R.drawable.art_quota_horn), contentDescription = null,
+                modifier = Modifier.align(Alignment.TopCenter).size(width = 190.dp, height = 107.dp),
+            )
             // Close button sitting on the top corner of the panel
             Box(
                 Modifier
-                    .align(Alignment.TopEnd).padding(end = 6.dp)
+                    .align(Alignment.TopEnd).padding(top = 30.dp, end = 8.dp)
                     .size(38.dp).clip(CircleShape).background(Color(0xFF061B38))
                     .border(2.dp, Look.GoldBorder, CircleShape)
                     .clickable(onClick = onDismiss).testTag("quota_close"),
