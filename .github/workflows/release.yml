@@ -51,6 +51,20 @@ jobs:
           echo "KEY_ALIAS=$SECRET_KEY_ALIAS" >> "$GITHUB_ENV"
           echo "KEY_PASS=$SECRET_KEY_PASS" >> "$GITHUB_ENV"
 
+      - name: Trusted signing fingerprints (anti-tamper guard)
+        env:
+          PLAY_SIGNING_CERT_SHA256: ${{ secrets.PLAY_SIGNING_CERT_SHA256 }}
+        run: |
+          # The guard is ACTIVE only when the Play App Signing fingerprint secret exists; otherwise genuine
+          # Play installs (signed by Google's key) could be mistaken for tampered copies.
+          if [ -n "$PLAY_SIGNING_CERT_SHA256" ]; then
+            UPLOAD=$(keytool -list -v -keystore "$RUNNER_TEMP/upload-keystore.jks" -alias "$KEY_ALIAS" -storepass "$STORE_PASS" 2>/dev/null | grep -m1 'SHA256:' | sed 's/.*SHA256: *//' | tr -d ':' | tr 'A-F' 'a-f')
+            echo "TRUSTED_CERT_SHA256=$UPLOAD,$PLAY_SIGNING_CERT_SHA256" >> "$GITHUB_ENV"
+            echo "Anti-tamper guard: ACTIVE (upload ${UPLOAD:0:8}…)"
+          else
+            echo "Anti-tamper guard: OFF (secret PLAY_SIGNING_CERT_SHA256 not set)"
+          fi
+
       - name: Test and build (release guard blocks test ad ids)
         env:
           RELEASE_STORE_FILE: ${{ runner.temp }}/upload-keystore.jks
