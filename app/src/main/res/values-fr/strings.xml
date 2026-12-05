@@ -125,4 +125,5 @@
     <string name="r_total_add">Total à ajouter</string>
     <string name="note_dilute">Pesez l\'argent et le cuivre et ajoutez-les à l\'or. Changez la part d\'argent selon votre mélange habituel.</string>
     <string name="r_after_add">Poids après ajout</string>
+    <string name="quota_watch_sub">Obtenez %1$d calculs supplémentaires</string>
 </resources>

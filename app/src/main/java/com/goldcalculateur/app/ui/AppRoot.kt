@@ -10,9 +10,7 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -186,28 +184,18 @@ fun AppRoot(activity: MainActivity, container: AppContainer, vm: MainViewModel) 
     }
 
     if (showQuotaDialog) {
-        AlertDialog(
-            onDismissRequest = { showQuotaDialog = false },
-            title = { Text(stringResource(R.string.quota_title)) },
-            text = { Text(stringResource(R.string.quota_text, BuildConfig.REWARD_CALCS_PER_AD)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    showQuotaDialog = false
-                    container.ads.showRewarded(
-                        activity,
-                        onRewarded = { scope.launch { container.settings.grantQuotaBonus(container.quota, QuotaClock.today()) } },
-                        onResult = { ok -> if (ok) vm.calculate() },
-                    )
-                }) { Text(stringResource(R.string.quota_watch)) }
+        QuotaDialog(
+            extra = BuildConfig.REWARD_CALCS_PER_AD,
+            onWatch = {
+                showQuotaDialog = false
+                container.ads.showRewarded(
+                    activity,
+                    onRewarded = { scope.launch { container.settings.grantQuotaBonus(container.quota, QuotaClock.today()) } },
+                    onResult = { ok -> if (ok) vm.calculate() },
+                )
             },
-            dismissButton = {
-                Row {
-                    TextButton(onClick = { showQuotaDialog = false; container.billing.launchPurchase(activity) }) {
-                        Text(stringResource(R.string.quota_remove_ads))
-                    }
-                    TextButton(onClick = { showQuotaDialog = false }) { Text(stringResource(R.string.cancel)) }
-                }
-            },
+            onRemoveAds = { showQuotaDialog = false; container.billing.launchPurchase(activity) },
+            onDismiss = { showQuotaDialog = false },
         )
     }
 }
