@@ -65,6 +65,7 @@ android {
             buildConfigField("String", "TERMS_URL", (prop("TERMS_URL") ?: "").q())
             buildConfigField("String", "CONTACT_EMAIL", (prop("CONTACT_EMAIL") ?: "").q())
             buildConfigField("boolean", "USING_TEST_ADS", "true")
+            buildConfigField("String", "TRUSTED_CERT_SHA256", "\"\"")
         }
         release {
             isMinifyEnabled = true
@@ -80,6 +81,8 @@ android {
             buildConfigField("String", "TERMS_URL", (prop("TERMS_URL") ?: "").q())
             buildConfigField("String", "CONTACT_EMAIL", (prop("CONTACT_EMAIL") ?: "").q())
             buildConfigField("boolean", "USING_TEST_ADS", "false")
+            // Active only when CI provides the upload + Play App Signing fingerprints (see release.yml).
+            buildConfigField("String", "TRUSTED_CERT_SHA256", (prop("TRUSTED_CERT_SHA256") ?: "").q())
             if (hasSigning) signingConfig = signingConfigs.getByName("release")
         }
     }

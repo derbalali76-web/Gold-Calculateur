@@ -27,6 +27,9 @@ data class AdCounters(val completedSinceLastAd: Int, val lastInterstitialAtMilli
 /** All local settings. Nothing here is ever sent to a server. */
 class SettingsRepository(context: Context) {
 
+    /** False on a repackaged copy (guard active only when trusted fingerprints were baked in). */
+    private val genuine: Boolean = com.goldcalculateur.app.core.SignatureGuard.check(context.applicationContext, com.goldcalculateur.app.BuildConfig.TRUSTED_CERT_SHA256)
+
     private val store = context.applicationContext.dataStore
 
     private object Keys {
@@ -55,7 +58,7 @@ class SettingsRepository(context: Context) {
     }
 
     /** Cached entitlement (lets the app start ad-free offline). Re-verified against Google Play. */
-    val adsRemoved: Flow<Boolean> = safe.map { it[Keys.ADS_REMOVED] ?: false }
+    val adsRemoved: Flow<Boolean> = safe.map { (it[Keys.ADS_REMOVED] ?: false) && genuine }
 
     val adCounters: Flow<AdCounters> = safe.map {
         AdCounters(it[Keys.COMPLETED_SINCE_AD] ?: 0, it[Keys.LAST_INTERSTITIAL] ?: 0L)
