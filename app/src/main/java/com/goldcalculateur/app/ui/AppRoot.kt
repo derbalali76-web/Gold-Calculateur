@@ -101,6 +101,7 @@ fun AppRoot(activity: MainActivity, container: AppContainer, vm: MainViewModel) 
             onTargetChange = vm::onTargetChange,
             onModeChange = vm::setMode,
             onAddedKaratChange = vm::onAddedKaratChange,
+            onFocusHandled = vm::onFocusHandled,
             onSilverPercentChange = vm::onSilverPercentChange,
             onSelectCutIngot = vm::selectCutIngot,
             onCalculate = { onCalculatePressed() },

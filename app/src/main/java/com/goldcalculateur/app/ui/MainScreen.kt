@@ -70,6 +70,9 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
@@ -93,6 +96,7 @@ class MainActions(
     val onTargetChange: (String) -> Unit = {},
     val onModeChange: (CalcMode) -> Unit = {},
     val onAddedKaratChange: (String) -> Unit = {},
+    val onFocusHandled: () -> Unit = {},
     val onSilverPercentChange: (String) -> Unit = {},
     val onSelectCutIngot: (Int) -> Unit = {},
     val onCalculate: () -> Unit = {},
@@ -146,7 +150,7 @@ fun MainScreen(
                             .padding(start = 17.px(), end = 17.px(), top = 10.px(), bottom = 16.px()),
                         verticalArrangement = Arrangement.spacedBy(13.px()),
                     ) {
-                        IngotsCard(state.work.rows, state.errorRow, actions)
+                        IngotsCard(state.work.rows, state.errorRow, state.focusRowId, actions)
                         GoldButton(
                             onClick = actions.onAddRow,
                             modifier = Modifier.align(Alignment.CenterHorizontally).width(560.px()).height(88.px()).testTag("add_row"),
@@ -233,7 +237,7 @@ private fun Header() {
 // ------------------------------------------------------------------------------ ingot table
 
 @Composable
-private fun IngotsCard(rows: List<IngotRow>, errorRow: Int?, actions: MainActions) {
+private fun IngotsCard(rows: List<IngotRow>, errorRow: Int?, focusRowId: Long?, actions: MainActions) {
     val shape = RoundedCornerShape(22.px())
     Column(
         Modifier
@@ -254,7 +258,7 @@ private fun IngotsCard(rows: List<IngotRow>, errorRow: Int?, actions: MainAction
         rows.forEachIndexed { index, row ->
             HorizontalDivider(color = Look.GridLine)
             key(row.id) {
-                IngotRowView(number = index + 1, row = row, isError = errorRow == index, actions = actions)
+                IngotRowView(number = index + 1, row = row, isError = errorRow == index, focusWeight = focusRowId == row.id, actions = actions)
             }
         }
     }
@@ -272,7 +276,15 @@ private fun HeaderCell(text: String, modifier: Modifier) {
 }
 
 @Composable
-private fun IngotRowView(number: Int, row: IngotRow, isError: Boolean, actions: MainActions) {
+private fun IngotRowView(number: Int, row: IngotRow, isError: Boolean, focusWeight: Boolean, actions: MainActions) {
+    val weightFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+    // A row opened automatically takes the keyboard focus, so the jeweller just keeps typing the next weight.
+    LaunchedEffect(focusWeight) {
+        if (focusWeight) {
+            runCatching { weightFocus.requestFocus() }
+            actions.onFocusHandled()
+        }
+    }
     Row(
         modifier = Modifier.fillMaxWidth().height(92.px()),
         verticalAlignment = Alignment.CenterVertically,
@@ -289,7 +301,7 @@ private fun IngotRowView(number: Int, row: IngotRow, isError: Boolean, actions: 
             value = row.weight, onValueChange = { actions.onWeightChange(row.id, it) },
             placeholder = stringResource(R.string.hint_weight), isError = isError, plain = true,
             height = 92.px(), fontSize = 46.spx(),
-            modifier = Modifier.weight(365f).testTag("weight_$number"),
+            modifier = Modifier.weight(365f).testTag("weight_$number").focusRequester(weightFocus),
         )
         VerticalDivider(color = Look.GridLine)
         CompactField(
