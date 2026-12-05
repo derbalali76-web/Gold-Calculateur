@@ -125,4 +125,5 @@
     <string name="r_total_add">إجمالي الإضافة</string>
     <string name="note_dilute">زن الفضة والنحاس وأضفهما إلى الذهب. غيّر نسبة الفضة حسب خلطتك المعتادة.</string>
     <string name="r_after_add">الوزن بعد الإضافة</string>
+    <string name="quota_watch_sub">واحصل على %1$d حسابات إضافية</string>
 </resources>

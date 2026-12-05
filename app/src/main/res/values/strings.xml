@@ -133,4 +133,5 @@
     <string name="r_total_add">Total to add</string>
     <string name="note_dilute">Weigh the silver and copper and add them to the gold. Change the silver share to match your usual mix.</string>
     <string name="r_after_add">Weight after adding</string>
+    <string name="quota_watch_sub">Get %1$d extra calculations</string>
 </resources>
