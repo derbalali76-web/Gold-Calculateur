@@ -28,6 +28,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class MainUiState(
+    /** Row that should receive keyboard focus once (set when a row is opened automatically). */
+    val focusRowId: Long? = null,
     val work: WorkState = WorkState.DEFAULT,
     /** Engine ingot index chosen in the "cut" dropdown; null = automatic (smallest cut). */
     val selectedCutIndex: Int? = null,
@@ -86,7 +88,16 @@ class MainViewModel(
         w.copy(rows = w.rows.map { if (it.id == id) it.copy(weight = InputParser.sanitize(text)) else it })
     }
 
-    fun onKaratChange(id: Long, text: String) = editWork { w ->
+    fun onFocusHandled() = _state.update { it.copy(focusRowId = null) }
+
+    fun onKaratChange(id: Long, text: String) {
+        val before = _state.value.work.rows.size
+        applyKaratChange(id, text)
+        val rows = _state.value.work.rows
+        if (rows.size > before) _state.update { it.copy(focusRowId = rows.last().id) }
+    }
+
+    private fun applyKaratChange(id: Long, text: String) = editWork { w ->
         val previous = w.rows.firstOrNull { it.id == id }?.karat.orEmpty()
         val updated = w.rows.map { if (it.id == id) it.copy(karat = InputParser.sanitize(text)) else it }
         // Karat typed on the last row (weight already there): open the next row so the jeweller keeps typing.
