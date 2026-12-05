@@ -3,6 +3,7 @@ package com.goldcalculateur.app.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.goldcalculateur.app.core.CalcMode
+import com.goldcalculateur.app.core.AutoRow
 import com.goldcalculateur.app.core.CalculationRunner
 import com.goldcalculateur.app.core.IngotRow
 import com.goldcalculateur.app.core.InputParser
@@ -86,7 +87,11 @@ class MainViewModel(
     }
 
     fun onKaratChange(id: Long, text: String) = editWork { w ->
-        w.copy(rows = w.rows.map { if (it.id == id) it.copy(karat = InputParser.sanitize(text)) else it })
+        val previous = w.rows.firstOrNull { it.id == id }?.karat.orEmpty()
+        val updated = w.rows.map { if (it.id == id) it.copy(karat = InputParser.sanitize(text)) else it }
+        // Karat typed on the last row (weight already there): open the next row so the jeweller keeps typing.
+        if (AutoRow.shouldAddAfterKaratEdit(updated, id, previous)) w.copy(rows = updated + IngotRow(nextId++))
+        else w.copy(rows = updated)
     }
 
     fun addRow() = editWork { w -> w.copy(rows = w.rows + IngotRow(nextId++)) }
