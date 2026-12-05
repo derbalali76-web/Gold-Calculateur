@@ -33,9 +33,9 @@ class ScreenshotTest {
 
     private val rows = listOf(IngotRow(0, "100", "700"), IngotRow(1, "60", "720"), IngotRow(2, "40", "750"))
 
-    private fun shot(name: String, mode: CalcMode, rows: List<IngotRow> = this.rows, target: String = "748") {
+    private fun shot(name: String, mode: CalcMode, rows: List<IngotRow> = this.rows, target: String = "748", lang: String = "ar", withQuota: Boolean = false) {
         val base = InstrumentationRegistry.getInstrumentation().targetContext
-        val cfg = Configuration(base.resources.configuration).apply { setLocale(Locale("ar")) }
+        val cfg = Configuration(base.resources.configuration).apply { setLocale(Locale(lang)) }
         val arCtx = base.createConfigurationContext(cfg)
         val work = WorkState(rows, target, mode, "1000")
         val scale = ScalePrecision.G_0_01
@@ -44,20 +44,32 @@ class ScreenshotTest {
             liveSummary = CalculationRunner.liveSummary(work),
             result = CalculationRunner.run(work, scale, null), restored = true,
         )
+        val dirLayout = if (lang == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr
         rule.setContent {
-            CompositionLocalProvider(LocalContext provides arCtx, LocalLayoutDirection provides LayoutDirection.Rtl) {
-                GoldTheme(dark = true) { MainScreen(state, NumberFormatter("ar"), com.goldcalculateur.app.ui.MainActions()) }
+            CompositionLocalProvider(LocalContext provides arCtx, LocalLayoutDirection provides dirLayout) {
+                GoldTheme(dark = true) {
+                    MainScreen(state, NumberFormatter(lang), com.goldcalculateur.app.ui.MainActions())
+                    if (withQuota) com.goldcalculateur.app.ui.QuotaDialog(extra = 3, onWatch = {}, onRemoveAds = {}, onDismiss = {})
+                }
             }
         }
         rule.waitForIdle()
         val dir = base.getExternalFilesDir(null)!!
-        File(dir, "$name.png").outputStream().use {
-            rule.onRoot().captureToImage().asAndroidBitmap().compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
-        }
+        val bitmap = if (withQuota) {
+            // A Dialog lives in its own window: capture the whole screen instead of the compose root.
+            Thread.sleep(800)
+            InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
+        } else rule.onRoot().captureToImage().asAndroidBitmap()
+        File(dir, "$name.png").outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
     }
 
     @Test fun addMode() = shot("shot_add", CalcMode.ADD_INGOT)
     @Test fun cutMode() = shot("shot_cut", CalcMode.CUT_REFINE)
+    @Test fun quotaDialog() = shot("shot_quota", CalcMode.ADD_INGOT, withQuota = true)
+    @Test fun lowerKaratFrench() = shot(
+        "shot_fr_lower", CalcMode.ADD_INGOT,
+        listOf(IngotRow(0, "100", "730"), IngotRow(1, "100", "738")), "705", lang = "fr",
+    )
     @Test fun lowerKarat() = shot(
         "shot_lower", CalcMode.ADD_INGOT,
         listOf(IngotRow(0, "100", "730"), IngotRow(1, "100", "738")), "705",
@@ -76,3 +88,4 @@ class ScreenshotTest {
 // retry4
 // diag
 // diag2
+// store shots
