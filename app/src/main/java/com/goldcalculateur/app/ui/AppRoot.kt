@@ -99,11 +99,11 @@ fun AppRoot(activity: MainActivity, container: AppContainer, vm: MainViewModel) 
             onAddRow = vm::addRow,
             onRemoveRow = vm::removeRow,
             onTargetChange = vm::onTargetChange,
-            onModeChange = vm::setMode,
+            onModeChange = { if (vm.setMode(it)) onCalculatePressed() },
             onAddedKaratChange = vm::onAddedKaratChange,
             onFocusHandled = vm::onFocusHandled,
-            onSilverPercentChange = vm::onSilverPercentChange,
-            onSelectCutIngot = vm::selectCutIngot,
+            onSilverPercentChange = { if (vm.onSilverPercentChange(it)) onCalculatePressed() },
+            onSelectCutIngot = { if (vm.selectCutIngot(it)) onCalculatePressed() },
             onCalculate = { onCalculatePressed() },
             onClearAll = {
                 vm.clearAll()
