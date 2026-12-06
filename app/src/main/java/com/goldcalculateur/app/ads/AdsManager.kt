@@ -77,11 +77,17 @@ class AdsManager(
     private var appOpenLoading = false
     private var appOpenShownThisSession = false
     private var lastAppOpenShownAt = 0L
+    @Volatile private var lastInterstitialAt = 0L
     private var backgroundedAt = 0L
+    private val launchedAt = SystemClock.elapsedRealtime()
     private var interstitial: InterstitialAd? = null
     private var loading = false
     private var fullScreenShowing = false
     private val sdkInitStarted = AtomicBoolean(false)
+
+    init {
+        scope.launch { lastInterstitialAt = settings.adCounters.first().lastInterstitialAtMillis }
+    }
     private var activityRef: WeakReference<Activity>? = null
     private var interstitialAttempts = 0
     private var rewardedAttempts = 0
@@ -254,6 +260,8 @@ class AdsManager(
                 logWinner("AppOpen loaded", ad.responseInfo)
                 appOpen = ad
                 appOpenLoadedAt = System.currentTimeMillis()
+                // Cold start: the ad usually arrives after onStart, so try again now that it is ready.
+                if (backgroundedAt == 0L) activityRef?.get()?.let { tryShowAppOpen(it) }
             }
 
             override fun onAdFailedToLoad(error: LoadAdError) {
@@ -270,34 +278,43 @@ class AdsManager(
 
     fun onAppBackgrounded() {
         backgroundedAt = System.currentTimeMillis()
+        appOpenShownThisSession = false // a new session starts after the minimum idle time
     }
 
     /**
-     * Called when the app comes to the foreground. Shows the App Open ad only after at least the
-     * configured idle time in the background, once per session, never on a cold start and never while
-     * the user is in the middle of an operation.
+     * Called when the app comes to the foreground (including the first launch). Shows the App Open ad
+     * while the app is opening, or after a long enough stay in the background; once per session.
      */
-    fun onAppForegrounded(activity: Activity, userMidOperation: Boolean) {
+    fun onAppForegrounded(activity: Activity) {
         scope.launch(Dispatchers.Main) {
-            val now = System.currentTimeMillis()
-            val ad = appOpen
-            val show = appOpenPolicy.shouldShow(
-                AppOpenPolicy.Inputs(
-                    backgroundedAtMillis = backgroundedAt,
-                    nowMillis = now,
-                    shownThisSession = appOpenShownThisSession,
-                    adsRemoved = adsRemoved,
-                    consentAllowsAds = _canRequestAds.value,
-                    adLoadedAndFresh = ad != null && !appOpenExpired(),
-                    fullScreenAdShowing = fullScreenShowing,
-                    userMidOperation = userMidOperation,
-                    lastInterstitialAtMillis = settings.adCounters.first().lastInterstitialAtMillis,
-                )
+            if (!tryShowAppOpen(activity) && backgroundedAt > 0L) preloadAppOpen() // refresh quietly for next time
+        }
+    }
+
+    private fun isResumed(activity: Activity): Boolean =
+        !activity.isFinishing && !activity.isDestroyed &&
+            ((activity as? LifecycleOwner)?.lifecycle?.currentState?.isAtLeast(Lifecycle.State.STARTED) ?: true)
+
+    /** Returns true when the ad was shown. */
+    private fun tryShowAppOpen(activity: Activity): Boolean {
+        val now = System.currentTimeMillis()
+        val ad = appOpen ?: return false
+        if (!isResumed(activity)) return false
+        val show = appOpenPolicy.shouldShow(
+            AppOpenPolicy.Inputs(
+                backgroundedAtMillis = backgroundedAt,
+                nowMillis = now,
+                millisSinceLaunch = SystemClock.elapsedRealtime() - launchedAt,
+                shownThisSession = appOpenShownThisSession,
+                adsRemoved = adsRemoved,
+                consentAllowsAds = _canRequestAds.value,
+                adLoadedAndFresh = !appOpenExpired(),
+                fullScreenAdShowing = fullScreenShowing,
+                lastInterstitialAtMillis = lastInterstitialAt,
             )
-            if (!show || ad == null) {
-                if (backgroundedAt > 0L) preloadAppOpen() // refresh quietly for next time
-                return@launch
-            }
+        )
+        if (!show) return false
+        run {
             ad.fullScreenContentCallback = object : FullScreenContentCallback() {
                 override fun onAdImpression() = logWinner("AppOpen SHOWN", ad.responseInfo)
 
@@ -310,6 +327,7 @@ class AdsManager(
                 override fun onAdDismissedFullScreenContent() {
                     fullScreenShowing = false
                     appOpen = null
+                    preloadAppOpen() // ready for the next return from the background
                 }
 
                 override fun onAdFailedToShowFullScreenContent(error: AdError) {
@@ -319,8 +337,10 @@ class AdsManager(
                 }
             }
             appOpen = null
+            appOpenShownThisSession = true
             ad.show(activity)
         }
+        return true
     }
 
     /**
@@ -399,6 +419,7 @@ class AdsManager(
     fun onNaturalTransition(activity: Activity) {
         scope.launch(Dispatchers.Main) {
             val counters = settings.adCounters.first()
+            lastInterstitialAt = counters.lastInterstitialAtMillis
             val now = System.currentTimeMillis()
             val inForeground = (activity as? LifecycleOwner)?.lifecycle?.currentState
                 ?.isAtLeast(Lifecycle.State.RESUMED) ?: true
@@ -426,7 +447,8 @@ class AdsManager(
 
                 override fun onAdShowedFullScreenContent() {
                     fullScreenShowing = true
-                    scope.launch { settings.markInterstitialShown(System.currentTimeMillis()) }
+                    lastInterstitialAt = System.currentTimeMillis()
+                    scope.launch { settings.markInterstitialShown(lastInterstitialAt) }
                 }
 
                 override fun onAdDismissedFullScreenContent() {

@@ -37,29 +37,39 @@ class CalculationQuota(
     fun grant(s: QuotaState, today: Long): QuotaState = normalize(s, today).let { it.copy(bonus = it.bonus + rewardPerAd) }
 }
 
-/** Decides whether an App Open ad may be shown when the app returns from the background. */
+/**
+ * Decides whether an App Open ad may be shown:
+ *  - at launch (cold start), only if the ad is ready within [coldStartWindowMillis] of the launch,
+ *    so it appears while the app opens and never pops up later over a calculation;
+ *  - when the app returns from the background, after at least [minIdleMillis] away.
+ * At most once per session, never for buyers, never over another full-screen ad.
+ */
 class AppOpenPolicy(
     private val minIdleMillis: Long,
     private val interstitialCooldownMillis: Long,
+    private val coldStartWindowMillis: Long = 8_000L,
 ) {
     data class Inputs(
         /** 0 = the app has never been in the background in this process (cold start). */
         val backgroundedAtMillis: Long,
         val nowMillis: Long,
+        /** Time since the app process started (used only for the cold start). */
+        val millisSinceLaunch: Long,
         val shownThisSession: Boolean,
         val adsRemoved: Boolean,
         val consentAllowsAds: Boolean,
         val adLoadedAndFresh: Boolean,
         val fullScreenAdShowing: Boolean,
-        /** The user has typed weights/karats: never interrupt a calculation in progress. */
-        val userMidOperation: Boolean,
         val lastInterstitialAtMillis: Long,
     )
 
     fun shouldShow(i: Inputs): Boolean {
         if (i.adsRemoved || !i.consentAllowsAds) return false
-        if (!i.adLoadedAndFresh || i.fullScreenAdShowing || i.shownThisSession || i.userMidOperation) return false
-        if (i.backgroundedAtMillis <= 0L) return false // cold start / first screen: never
+        if (!i.adLoadedAndFresh || i.fullScreenAdShowing || i.shownThisSession) return false
+        if (i.backgroundedAtMillis <= 0L) {
+            // Cold start: only while the app is opening.
+            return i.millisSinceLaunch in 0..coldStartWindowMillis
+        }
         val idle = i.nowMillis - i.backgroundedAtMillis
         if (idle < minIdleMillis) return false // also covers a clock moved backwards
         if (i.lastInterstitialAtMillis > 0L && i.nowMillis - i.lastInterstitialAtMillis < interstitialCooldownMillis) return false

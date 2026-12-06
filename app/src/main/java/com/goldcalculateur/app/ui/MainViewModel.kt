@@ -114,40 +114,45 @@ class MainViewModel(
 
     fun onTargetChange(text: String) = editWork { it.copy(target = InputParser.sanitize(text)) }
 
-    // Changing the method / the added karat / the cut ingot refreshes the SAME result card in place.
+    // Changing the method or the cut ingot is a NEW calculation: the visible result is cleared and the
+    // caller runs it again through the same path as "Calculate" (counted in the daily quota, rewarded
+    // ad offered when it is used up). These return true when a result was visible.
 
-    fun setMode(mode: CalcMode) {
-        _state.update { it.copy(work = it.work.copy(mode = mode), selectedCutIndex = null, errorRow = null) }
-        recomputeIfVisible()
+    fun setMode(mode: CalcMode): Boolean {
+        var wasVisible = false
+        _state.update {
+            wasVisible = it.result != null
+            it.copy(work = it.work.copy(mode = mode), selectedCutIndex = null, errorRow = null, result = null)
+        }
+        return wasVisible
     }
 
-    fun onAddedKaratChange(text: String) {
-        _state.update { it.copy(work = it.work.copy(addedKarat = InputParser.sanitize(text))) }
-        recomputeIfVisible()
+    fun selectCutIngot(engineIndex: Int): Boolean {
+        var wasVisible = false
+        _state.update {
+            wasVisible = it.result != null
+            it.copy(selectedCutIndex = engineIndex, result = null, errorRow = null)
+        }
+        return wasVisible
     }
 
-    fun selectCutIngot(engineIndex: Int) {
-        _state.update { it.copy(selectedCutIndex = engineIndex) }
-        recomputeIfVisible()
-    }
+    // The added karat is typed: it behaves like the other inputs: the result is cleared until "Calculate" is pressed.
 
-    fun onSilverPercentChange(text: String) {
-        _state.update { it.copy(silverPercent = InputParser.sanitize(text)) }
-        recomputeIfVisible()
+    fun onAddedKaratChange(text: String) =
+        _state.update { it.copy(work = it.work.copy(addedKarat = InputParser.sanitize(text)), result = null, errorRow = null) }
+
+    /** Silver-share chips sit inside the result card: same behaviour as choosing the cut ingot. */
+    fun onSilverPercentChange(text: String): Boolean {
+        var wasVisible = false
+        _state.update {
+            wasVisible = it.result != null
+            it.copy(silverPercent = InputParser.sanitize(text), result = null, errorRow = null)
+        }
+        return wasVisible
     }
 
     private fun silverOf(s: MainUiState): java.math.BigDecimal =
         InputParser.parse(s.silverPercent) ?: java.math.BigDecimal(50)
-
-    private fun recomputeIfVisible() {
-        _state.update { s ->
-            if (s.result == null) s
-            else {
-                val r = CalculationRunner.run(s.work, s.scale, s.selectedCutIndex, silverOf(s))
-                s.copy(result = r, errorRow = (r as? ResultUi.Failure)?.badRow)
-            }
-        }
-    }
 
     // ------------------------------------------------------------------ actions
 

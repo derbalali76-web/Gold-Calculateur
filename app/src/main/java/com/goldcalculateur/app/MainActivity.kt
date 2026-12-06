@@ -61,8 +61,8 @@ class MainActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         container.ads.attachActivity(this)
-        // App Open ad: only when returning from the background after a long idle, never mid-operation.
-        container.ads.onAppForegrounded(this, userMidOperation = viewModel.hasInputs())
+        // App Open ad: while the app opens, or when returning after a long stay in the background.
+        container.ads.onAppForegrounded(this)
     }
 
     override fun onStop() {

@@ -48,15 +48,18 @@ class AppOpenPolicyTest {
     private val now = 10_000_000L
     private val ok = AppOpenPolicy.Inputs(
         backgroundedAtMillis = now - 16 * 60_000L, nowMillis = now, shownThisSession = false,
+        millisSinceLaunch = 60 * 60_000L,
         adsRemoved = false, consentAllowsAds = true, adLoadedAndFresh = true, fullScreenAdShowing = false,
-        userMidOperation = false, lastInterstitialAtMillis = 0L,
+        lastInterstitialAtMillis = 0L,
     )
 
     @Test fun showsAfter15MinutesIdle() = assertTrue(policy.shouldShow(ok))
     @Test fun notBefore15Minutes() = assertFalse(policy.shouldShow(ok.copy(backgroundedAtMillis = now - 14 * 60_000L)))
-    @Test fun neverOnColdStart() = assertFalse(policy.shouldShow(ok.copy(backgroundedAtMillis = 0L)))
+    @Test fun showsOnColdStartWhileOpening() =
+        assertTrue(policy.shouldShow(ok.copy(backgroundedAtMillis = 0L, millisSinceLaunch = 3_000L)))
+    @Test fun notLateAfterColdStart() =
+        assertFalse(policy.shouldShow(ok.copy(backgroundedAtMillis = 0L, millisSinceLaunch = 20_000L)))
     @Test fun onlyOncePerSession() = assertFalse(policy.shouldShow(ok.copy(shownThisSession = true)))
-    @Test fun neverMidOperation() = assertFalse(policy.shouldShow(ok.copy(userMidOperation = true)))
     @Test fun neverForBuyersOrWithoutConsent() {
         assertFalse(policy.shouldShow(ok.copy(adsRemoved = true)))
         assertFalse(policy.shouldShow(ok.copy(consentAllowsAds = false)))
