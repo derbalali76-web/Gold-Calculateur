@@ -61,6 +61,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -501,6 +503,8 @@ private fun BottomBar(
     showAd: Boolean,
     bannerSlot: @Composable () -> Unit,
 ) {
+    val keyboard = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
     Column(
         Modifier
             .fillMaxWidth()
@@ -523,7 +527,8 @@ private fun BottomBar(
                     onClick = onClear, modifier = Modifier.weight(278f).testTag("clear_all"),
                 )
                 GoldButton(
-                    onClick = onCalculate,
+                    // Hide the keyboard so the result is visible right away.
+                    onClick = { keyboard?.hide(); focusManager.clearFocus(); onCalculate() },
                     modifier = Modifier.weight(441f).height(120.px()).testTag("calculate"),
                     shape = RoundedCornerShape(28.px()),
                 ) {
