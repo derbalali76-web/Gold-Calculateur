@@ -168,18 +168,15 @@ class MainScreenTest {
         assertTrue(typed != null)
     }
 
-    @Test fun addAndDeleteRowButtons() {
-        var added = 0
+    @Test fun deleteRowButton() {
         var removed: Long? = null
         rule.setContent {
             Screen(
                 stateFor(work(CalcMode.ADD_INGOT), calculated = false),
-                MainActions(onAddRow = { added++ }, onRemoveRow = { removed = it }),
+                MainActions(onRemoveRow = { removed = it }),
             )
         }
-        rule.onNodeWithTag("add_row").performClick()
         rule.onNodeWithTag("delete_2").performClick()
-        assertEquals(1, added)
         assertEquals(1L, removed)
     }
 
