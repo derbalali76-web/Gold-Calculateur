@@ -34,12 +34,9 @@
 
     <string name="details_show">Show details</string>
     <string name="details_hide">Hide details</string>
-    <string name="d_theoretical_weight">Theoretical weight</string>
     <string name="d_practical_weight">Weight on your scale</string>
     <string name="d_scale_precision">Scale precision</string>
     <string name="d_actual_karat">Actual karat after rounding</string>
-    <string name="d_deviation">Difference from target</string>
-    <string name="d_group_gold">Pure gold in the group</string>
     <string name="warn_deviation">Rounding to your scale moves the karat away from the target by %1$s.</string>
 
     <string name="cut_insufficient">This ingot is too small: it needs a cut of %1$s g but weighs only %2$s g.</string>

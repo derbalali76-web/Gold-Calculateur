@@ -30,12 +30,9 @@
 
     <string name="details_show">Afficher les détails</string>
     <string name="details_hide">Masquer les détails</string>
-    <string name="d_theoretical_weight">Poids théorique</string>
     <string name="d_practical_weight">Poids sur votre balance</string>
     <string name="d_scale_precision">Précision de la balance</string>
     <string name="d_actual_karat">Titre réel après arrondi</string>
-    <string name="d_deviation">Écart par rapport à l\'objectif</string>
-    <string name="d_group_gold">Or pur dans le groupe</string>
     <string name="warn_deviation">L\'arrondi à la précision de votre balance éloigne le titre de l\'objectif de %1$s.</string>
 
     <string name="cut_insufficient">Ce lingot est trop petit : il faut en couper %1$s g mais il ne pèse que %2$s g.</string>

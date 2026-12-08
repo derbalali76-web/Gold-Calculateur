@@ -127,9 +127,6 @@ private fun AddedBody(r: AddResult, nf: NumberFormatter) {
             stringResource(R.string.r_added_karat) to nf.trimmed(r.addedKarat, DEC),
             stringResource(R.string.r_add_weight) to "${nf.fixed(r.practicalWeight, DEC)} $g",
             stringResource(R.string.r_final_weight) to "${nf.fixed(r.practicalFinalWeight, DEC)} $g",
-            stringResource(R.string.d_theoretical_weight) to "${nf.fixed(r.theoreticalWeight, DEC)} $g",
-            stringResource(R.string.d_deviation) to signed(r.deviation, nf),
-            stringResource(R.string.d_group_gold) to "${nf.fixed(r.summary.pureGold, DEC)} $g",
         ),
     )
     Note(stringResource(R.string.note_add))
@@ -206,8 +203,6 @@ private fun DilutedBody(r: DiluteResult, silverPercent: String, nf: NumberFormat
             stringResource(R.string.r_copper) to "${nf.fixed(r.practicalCopper, DEC)} $g",
             stringResource(R.string.r_total_add) to "${nf.fixed(r.practicalTotalAdd, DEC)} $g",
             stringResource(R.string.r_final_weight) to "${nf.fixed(r.practicalFinalWeight, DEC)} $g",
-            stringResource(R.string.d_theoretical_weight) to "${nf.fixed(r.theoreticalTotalAdd, DEC)} $g",
-            stringResource(R.string.d_group_gold) to "${nf.fixed(r.summary.pureGold, DEC)} $g",
         ),
     )
     Note(stringResource(R.string.note_dilute))
@@ -295,9 +290,6 @@ private fun CutBody(res: ResultUi.Cut, nf: NumberFormatter, actions: MainActions
             stringResource(R.string.r_recovered_gold) to "${nf.fixed(plan.practicalRecoveredGold, DEC)} $g",
             stringResource(R.string.r_remaining_weight) to "${nf.fixed(plan.practicalRemainingWeight, DEC)} $g",
             stringResource(R.string.r_final_weight) to "${nf.fixed(plan.practicalFinalWeight, DEC)} $g",
-            stringResource(R.string.d_theoretical_weight) to "${nf.fixed(plan.theoreticalCut, DEC)} $g",
-            stringResource(R.string.d_deviation) to signed(plan.practicalFinalKarat.subtract(plan.target), nf),
-            stringResource(R.string.d_group_gold) to "${nf.fixed(a.summary.pureGold, DEC)} $g",
         ),
     )
     Note(stringResource(R.string.note_cut))
@@ -480,9 +472,6 @@ private fun IconTextButton(icon: androidx.compose.ui.graphics.vector.ImageVector
     }
 }
 
-
-private fun signed(v: BigDecimal, nf: NumberFormatter): String =
-    (if (v.signum() > 0) "+" else "") + nf.fixed(v, 2)
 
 @Composable
 fun errorMessage(e: UiError): String = when (e) {
