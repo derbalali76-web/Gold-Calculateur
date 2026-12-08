@@ -6,7 +6,6 @@
     <string name="col_weight">Poids (g)</string>
     <string name="col_karat">Titre</string>
     <string name="cd_delete_ingot">Supprimer le lingot %1$d</string>
-    <string name="add_ingot_row">Ajouter un lingot</string>
 
     <string name="summary_total_weight">Poids total</string>
     <string name="summary_average_karat">Titre moyen</string>

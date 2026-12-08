@@ -24,4 +24,16 @@ class AutoRowTest {
 
     @Test fun notAboveOneThousand() =
         assertFalse(AutoRow.shouldAddAfterKaratEdit(rows(Triple(1, "100", "1200")), 1, "120"))
+
+    @Test fun opensNextRowWhenWeightTypedAfterKarat() =
+        assertTrue(AutoRow.shouldAddAfterWeightEdit(rows(Triple(1, "1", "750")), 1, ""))
+
+    @Test fun notAgainWhileWeightKeepsGrowing() =
+        assertFalse(AutoRow.shouldAddAfterWeightEdit(rows(Triple(1, "12", "750")), 1, "1"))
+
+    @Test fun weightWithoutKaratDoesNotOpenRow() =
+        assertFalse(AutoRow.shouldAddAfterWeightEdit(rows(Triple(1, "1", "")), 1, ""))
+
+    @Test fun weightOnNonLastRowDoesNotOpenRow() =
+        assertFalse(AutoRow.shouldAddAfterWeightEdit(rows(Triple(1, "1", "750"), Triple(2, "", "")), 1, ""))
 }

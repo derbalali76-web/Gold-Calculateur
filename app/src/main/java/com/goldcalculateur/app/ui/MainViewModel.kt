@@ -85,7 +85,11 @@ class MainViewModel(
     }
 
     fun onWeightChange(id: Long, text: String) = editWork { w ->
-        w.copy(rows = w.rows.map { if (it.id == id) it.copy(weight = InputParser.sanitize(text)) else it })
+        val previous = w.rows.firstOrNull { it.id == id }?.weight.orEmpty()
+        val updated = w.rows.map { if (it.id == id) it.copy(weight = InputParser.sanitize(text)) else it }
+        // Karat already typed on the last row, weight typed after it: open the next row too.
+        if (AutoRow.shouldAddAfterWeightEdit(updated, id, previous)) w.copy(rows = updated + IngotRow(nextId++))
+        else w.copy(rows = updated)
     }
 
     fun onFocusHandled() = _state.update { it.copy(focusRowId = null) }
@@ -104,8 +108,6 @@ class MainViewModel(
         if (AutoRow.shouldAddAfterKaratEdit(updated, id, previous)) w.copy(rows = updated + IngotRow(nextId++))
         else w.copy(rows = updated)
     }
-
-    fun addRow() = editWork { w -> w.copy(rows = w.rows + IngotRow(nextId++)) }
 
     fun removeRow(id: Long) = editWork { w ->
         val rest = w.rows.filterNot { it.id == id }

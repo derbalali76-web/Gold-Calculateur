@@ -8,7 +8,6 @@
     <string name="col_weight">Weight (g)</string>
     <string name="col_karat">Karat</string>
     <string name="cd_delete_ingot">Delete ingot %1$d</string>
-    <string name="add_ingot_row">Add ingot</string>
     <string name="hint_weight" translatable="false">0.000</string>
     <string name="hint_karat" translatable="false">750</string>
 

@@ -6,7 +6,6 @@
     <string name="col_weight">وزن السبيكة (غ)</string>
     <string name="col_karat">عيار السبيكة</string>
     <string name="cd_delete_ingot">حذف السبيكة %1$d</string>
-    <string name="add_ingot_row">إضافة سبيكة</string>
 
     <string name="summary_total_weight">الوزن الإجمالي</string>
     <string name="summary_average_karat">العيار المتوسط</string>

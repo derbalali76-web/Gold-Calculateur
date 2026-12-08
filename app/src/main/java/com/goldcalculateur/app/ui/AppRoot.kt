@@ -96,7 +96,6 @@ fun AppRoot(activity: MainActivity, container: AppContainer, vm: MainViewModel) 
         MainActions(
             onWeightChange = vm::onWeightChange,
             onKaratChange = vm::onKaratChange,
-            onAddRow = vm::addRow,
             onRemoveRow = vm::removeRow,
             onTargetChange = vm::onTargetChange,
             onModeChange = { if (vm.setMode(it)) onCalculatePressed() },

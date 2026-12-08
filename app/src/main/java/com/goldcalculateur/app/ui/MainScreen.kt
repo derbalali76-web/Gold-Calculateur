@@ -28,7 +28,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Settings
@@ -93,7 +92,6 @@ import java.math.BigDecimal
 class MainActions(
     val onWeightChange: (Long, String) -> Unit = { _, _ -> },
     val onKaratChange: (Long, String) -> Unit = { _, _ -> },
-    val onAddRow: () -> Unit = {},
     val onRemoveRow: (Long) -> Unit = {},
     val onTargetChange: (String) -> Unit = {},
     val onModeChange: (CalcMode) -> Unit = {},
@@ -153,15 +151,6 @@ fun MainScreen(
                         verticalArrangement = Arrangement.spacedBy(13.px()),
                     ) {
                         IngotsCard(state.work.rows, state.errorRow, state.focusRowId, actions)
-                        GoldButton(
-                            onClick = actions.onAddRow,
-                            modifier = Modifier.align(Alignment.CenterHorizontally).width(560.px()).height(88.px()).testTag("add_row"),
-                            shape = RoundedCornerShape(20.px()),
-                        ) {
-                            Icon(Icons.Filled.Add, contentDescription = null, tint = Look.OnGold, modifier = Modifier.size(44.px()))
-                            Spacer(Modifier.width(10.px()))
-                            Text(stringResource(R.string.add_ingot_row), color = Look.OnGold, fontSize = 42.spx(), fontWeight = FontWeight.Bold)
-                        }
                         SummaryRow(state, nf)
                         TargetCard(state.work.target, actions.onTargetChange)
                         // Target below the current karat: the answer is silver + copper, so the method cards go away.
@@ -381,8 +370,9 @@ private fun TargetCard(target: String, onChange: (String) -> Unit) {
             .fillMaxWidth()
             .height(124.px())
             .clip(shape)
-            .background(Brush.verticalGradient(listOf(Color(0xFF00192A), Color(0xFF022037))))
-            .border(1.px(), Look.GridLine, shape)
+            // The target karat is the one number the jeweller must not miss: warm gold tint + thick gold border.
+            .background(Brush.verticalGradient(listOf(Color(0xFF2E2607), Color(0xFF1A1504))))
+            .border(4.px(), Look.GoldBorder, shape)
             .padding(horizontal = 18.px()),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -390,7 +380,7 @@ private fun TargetCard(target: String, onChange: (String) -> Unit) {
         Spacer(Modifier.width(12.px()))
         Text(
             stringResource(R.string.target_karat),
-            color = Look.Cream, fontSize = 38.spx(), fontWeight = FontWeight.Bold, maxLines = 1,
+            color = Look.GoldBright, fontSize = 38.spx(), fontWeight = FontWeight.ExtraBold, maxLines = 1,
         )
         Spacer(Modifier.width(24.px()))
         CompactField(

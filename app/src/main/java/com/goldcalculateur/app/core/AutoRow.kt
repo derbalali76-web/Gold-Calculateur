@@ -2,7 +2,7 @@ package com.goldcalculateur.app.core
 
 import java.math.BigDecimal
 
-/** Typing an ingot's karat on the LAST row (with its weight filled) opens the next empty row automatically. */
+/** Completing an ingot on the LAST row (karat and weight, typed in either order) opens the next empty row automatically. */
 object AutoRow {
     private val max = BigDecimal(1000)
 
@@ -18,5 +18,14 @@ object AutoRow {
         if (last.id != editedId) return false
         val weight = InputParser.parse(last.weight) ?: return false
         return weight.signum() > 0 && complete(last.karat) && !complete(previousKarat)
+    }
+
+    /** Same for the weight typed AFTER the karat: the row opens only when the weight goes from empty to positive. */
+    fun shouldAddAfterWeightEdit(rows: List<IngotRow>, editedId: Long, previousWeight: String): Boolean {
+        val last = rows.lastOrNull() ?: return false
+        if (last.id != editedId) return false
+        val now = InputParser.parse(last.weight)?.signum() ?: return false
+        val before = InputParser.parse(previousWeight)?.signum() ?: 0
+        return now > 0 && before <= 0 && complete(last.karat)
     }
 }
