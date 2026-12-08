@@ -17,4 +17,10 @@ class SignatureGuardTest {
         val colon = (a.uppercase().chunked(2)).joinToString(":")
         assertEquals(setOf(a), SignatureGuard.parse("$colon, ,short"))
     }
+
+    @Test fun parsesSeveralFingerprintsInAnyFormat() {
+        val x = "AB:".repeat(31) + "AB"
+        val y = "cd".repeat(32)
+        assertEquals(setOf("ab".repeat(32), y), SignatureGuard.parse("SHA-256: $x\n$y, junk 1234"))
+    }
 }

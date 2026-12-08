@@ -19,8 +19,10 @@ object SignatureGuard {
     fun isTrusted(trusted: Set<String>, actual: Set<String>): Boolean =
         trusted.isEmpty() || actual.any { it in trusted }
 
+    /** Accepts fingerprints with or without colons, separated by commas, spaces or new lines. */
     fun parse(csv: String): Set<String> =
-        csv.split(',').map { it.trim().replace(":", "").lowercase() }.filter { it.length == 64 }.toSet()
+        Regex("(?i)(?<![0-9a-f])[0-9a-f]{64}(?![0-9a-f])").findAll(csv.replace(":", ""))
+            .map { it.value.lowercase() }.toSet()
 
     @Suppress("DEPRECATION")
     fun installedCertificates(context: Context): Set<String> = try {

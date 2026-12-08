@@ -59,8 +59,13 @@ jobs:
           # Play installs (signed by Google's key) could be mistaken for tampered copies.
           if [ -n "$PLAY_SIGNING_CERT_SHA256" ]; then
             UPLOAD=$(keytool -list -v -keystore "$RUNNER_TEMP/upload-keystore.jks" -alias "$KEY_ALIAS" -storepass "$STORE_PASS" 2>/dev/null | grep -m1 'SHA256:' | sed 's/.*SHA256: *//' | tr -d ':' | tr 'A-F' 'a-f')
-            echo "TRUSTED_CERT_SHA256=$UPLOAD,$PLAY_SIGNING_CERT_SHA256" >> "$GITHUB_ENV"
-            echo "Anti-tamper guard: ACTIVE (upload ${UPLOAD:0:8}…)"
+            # The secret may hold several fingerprints (current + previous Play keys), in any format.
+            PLAY=$(printf '%s' "$PLAY_SIGNING_CERT_SHA256" | tr -d ':' | grep -oiE '[0-9a-f]{64}' | tr 'A-F' 'a-f' | paste -sd, -)
+            if [ -z "$PLAY" ]; then
+              echo "::error::PLAY_SIGNING_CERT_SHA256 holds no valid SHA-256 fingerprint"; exit 1
+            fi
+            echo "TRUSTED_CERT_SHA256=$UPLOAD,$PLAY" >> "$GITHUB_ENV"
+            echo "Anti-tamper guard: ACTIVE (upload ${UPLOAD:0:8}…, $(echo "$PLAY" | tr ',' '\n' | wc -l) Play key(s))"
           else
             echo "Anti-tamper guard: OFF (secret PLAY_SIGNING_CERT_SHA256 not set)"
           fi
