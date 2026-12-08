@@ -85,6 +85,7 @@ import com.goldcalculateur.app.core.CalculationRunner
 import com.goldcalculateur.app.core.IngotRow
 import com.goldcalculateur.app.core.InputParser
 import com.goldcalculateur.app.core.NumberFormatter
+import com.goldcalculateur.app.ui.theme.Palette
 import com.goldcalculateur.app.ui.theme.extra
 import java.math.BigDecimal
 
@@ -380,7 +381,7 @@ private fun TargetCard(target: String, onChange: (String) -> Unit) {
         Spacer(Modifier.width(12.px()))
         Text(
             stringResource(R.string.target_karat),
-            color = Look.GoldBright, fontSize = 38.spx(), fontWeight = FontWeight.ExtraBold, maxLines = 1,
+            color = Palette.GoldBright, fontSize = 38.spx(), fontWeight = FontWeight.ExtraBold, maxLines = 1,
         )
         Spacer(Modifier.width(24.px()))
         CompactField(
